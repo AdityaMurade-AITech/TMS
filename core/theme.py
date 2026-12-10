@@ -1,5 +1,5 @@
 import streamlit as st
-BRAND={"name":"Transport Khata"}
+BRAND={"name":"Transport Khata","tagline":"Zero Spam•Zero Wallet Lock-in"}
 def apply_theme():
     st.markdown(
         """
