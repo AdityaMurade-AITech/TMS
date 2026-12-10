@@ -1,5 +1,5 @@
 import streamlit as st
-from core.theme import BRAND, apply_design_system
+from core.theme import apply theme
 from core.storage import init_db
 from ui.components import render_topbar
 from ui.login import render_language_screen, render_login_screen
@@ -8,7 +8,7 @@ from ui.dashboard import render_owner_munim_dashboard
 from ui.driver_ui import render_driver_ui
 
 st.set_page_config(page_title=f"{BRAND['name']} — Transport Khata", page_icon="🚛", layout="centered", initial_sidebar_state="collapsed")
-apply_design_system()
+apply_design_theme()
 init_db()
 
 for k, v in [("lang", None), ("otp_sent", False), ("pending_mobile", ""), ("user", None), ("needs_onboarding", False)]:
