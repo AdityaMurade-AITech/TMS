@@ -1,5 +1,5 @@
 import streamlit as st
-from core.theme import BRAND
+from core.theme import BRAND="TransportKhata"\
 from core.storage import query_df
 
 def render_topbar():
