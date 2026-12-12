@@ -2,7 +2,7 @@ import streamlit as st
 from core.translations import t
 from core.auth import get_user_by_mobile
 
-def render_language_screen():
+def render_language_screen(lang):
     st.markdown('<div class="white-card"><h3>🌐 भाषा निवडा / Select Language</h3><p style="font-size:13px; color:#475569 !important;">पुढे जाण्यासाठी तुमची भाषा निवडा</p></div>', unsafe_allow_html=True)
     lang = st.selectbox("Language", ["मराठी", "हिंदी", "English"], label_visibility="collapsed")
     if st.button("पुढे जा / Continue ➡️"):
