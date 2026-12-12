@@ -1,9 +1,15 @@
 import streamlit as st
 
+# Application branding metadata
+BRAND = {
+    "name": "Transport Khata",
+    "tagline": "Zero Spam • Zero Wallet Lock-in"
+}
+
 def apply_theme_BRAND():
     st.markdown("""
         <style>
-        /* १. मुख्य कंटेनर आणि पॅडिंग (मोबाईल आणि लॅपटॉप दोन्हीसाठी योग्य जागा) */
+        /* 1. Main container and padding for mobile and laptop */
         .block-container {
             padding-top: 1.2rem !important;
             padding-bottom: 2rem !important;
@@ -13,7 +19,7 @@ def apply_theme_BRAND():
             margin: 0 auto !important;
         }
 
-        /* २. मोबाईल स्क्रीनवर (640px पेक्षा लहान) st.columns एकाखाली एक न जाता २x२ किंवा बाजूबाजूला राहण्यासाठी */
+        /* 2. Responsive layout for mobile screens (under 640px) */
         @media (max-width: 640px) {
             div[data-testid="stHorizontalBlock"] {
                 display: flex !important;
@@ -27,7 +33,7 @@ def apply_theme_BRAND():
             }
         }
 
-        /* ३. ४-कप्प्यांचे ऑटो-ॲडजस्ट ग्रिड (लॅपटॉपवर ४ एका रांगेत, मोबाईलवर २x२) */
+        /* 3. Auto-adjusting 4-Card Grid (4 in a row on laptop, 2x2 on mobile) */
         .kpi-auto-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -36,16 +42,16 @@ def apply_theme_BRAND():
             margin: 12px 0;
         }
 
-        /* ४. बटणे आणि टेक्स्ट कोणत्याही स्क्रीनवर तुटू नयेत म्हणून */
+        /* 4. Ensure buttons and text do not break on small screens */
         div.stButton > button {
             white-space: nowrap !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
-            min-height: 44px !important; /* मोबाईल बोटाने दाबण्यासाठी योग्य उंची */
+            min-height: 44px !important;
             font-size: clamp(0.85rem, 2.5vw, 1rem) !important;
         }
 
-        /* ५. हेडर आणि कार्ड्सचा फॉन्ट स्क्रीननुसार ऑटो-स्केल होण्यासाठी */
+        /* 5. Auto-scaling font sizes for headers and cards */
         h1 { font-size: clamp(1.3rem, 4vw, 1.8rem) !important; }
         h2 { font-size: clamp(1.1rem, 3.5vw, 1.5rem) !important; }
         h3 { font-size: clamp(1rem, 3vw, 1.25rem) !important; }
