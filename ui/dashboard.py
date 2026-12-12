@@ -1,63 +1,103 @@
+
 import streamlit as st
-from core.storage import query_df, get_conn
-from core.translations import t
-from core.feature_flags import get_enabled_modules
-from modules.alerts import render_doc_alerts
-from modules.khata import render_khata_feed, render_udhaar_settlement
-from modules.trips import render_trip_entry
-from modules.vehicles import render_vehicles
-from modules.salary import render_salary_and_gst
 
-def render_owner_munim_dashboard(user, lang, pend_cnt):
-    tenant = user["tenant_id"]
-    if pend_cnt > 0:
-        if st.button(f"🔄 {pend_cnt} नवीन Driver नोंदी Sync करा"):
-            conn = get_conn()
-            conn.execute("UPDATE trips SET sync_status='Synced' WHERE tenant_id=? AND sync_status='Pending'", (tenant,))
-            conn.commit()
-            st.rerun()
+def render_dashboard(user_data, metrics):
+    # १. फक्त या ४ बॉक्ससाठी स्वतंत्र आणि स्पष्ट CSS (इतर ॲपवर परिणाम होणार नाही)
+    st.markdown("""
+    <style>
+        .tms-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+            margin-bottom: 18px;
+        }
+        .tms-card {
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .tms-card-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b !important; /* गडद अक्षरे जेणेकरून स्पष्ट वाचता येतील */
+            margin-bottom: 4px;
+        }
+        .tms-card-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a !important;
+        }
+        .card-blue { background-color: #e0f2fe; }
+        .card-yellow { background-color: #fef3c7; }
+        .card-red { background-color: #fee2e2; }
+        .card-green { background-color: #dcfce7; }
+    </style>
+    """, unsafe_allow_html=True)
 
-    render_doc_alerts(tenant)
+    # २. वरचा TMS थीम बार परत आणला
+    st.markdown("""
+    <div style="display:flex; justify-content:space-between; align-items:center; padding: 8px 0; border-bottom: 1px solid #333;">
+        <div>
+            <h3 style="margin:0;">🚛 TMS</h3>
+            <small style="color:#9ca3af;">Smart Transport & Profit Khata</small>
+        </div>
+        <span style="background:#064e3b; color:#34d399; padding:4px 10px; border-radius:20px; font-size:12px;">🟢 Synced</span>
+    </div>
+    """, unsafe_allow_html=True)
 
-    df_t = query_df("SELECT * FROM trips WHERE tenant_id=?", (tenant,))
-    df_s = query_df("SELECT * FROM salary WHERE tenant_id=?", (tenant,))
+    # ३. ओनर प्रोफाइल, सेटिंग्ज आणि लॉगआउट (मुख्य स्क्रीनवर गर्दी न करता)
+    col_owner, col_menu = st.columns([3, 1])
+    with col_owner:
+        st.markdown(f"**👑 मालक — {user_data.get('owner_name', 'Krushna Dengale')}**")
+        st.caption(f"{user_data.get('agency_name', 'Swego inte')} ({user_data.get('truck_no', 'T-8751')})")
+    
+    with col_menu:
+        # Popover मुळे मुख्य स्क्रीनवर मोठी बटणे दिसणार नाहीत
+        with st.popover("👤 प्रोफाइल"):
+            st.markdown("### मालकाची माहिती")
+            st.write(f"**नाव:** {user_data.get('owner_name', 'Krushna Dengale')}")
+            st.write(f"**एजन्सी:** {user_data.get('agency_name', 'Swego inte')}")
+            st.write(f"**मोबाईल:** {user_data.get('phone', '+91 8208475090')}")
+            st.divider()
+            
+            # सेटिंग्ज आणि थीम टॉगल
+            st.markdown("#### ⚙️ सेटिंग्ज")
+            dark_mode = st.toggle("डार्क मोड (Dark Mode)", value=st.session_state.get("dark_mode", True))
+            st.session_state.dark_mode = dark_mode
+            
+            st.divider()
+            if st.button("🚪 बाहेर पडा (Logout)", use_container_width=True):
+                st.session_state.clear()
+                st.rerun()
 
-    rev = df_t["freight"].sum() if not df_t.empty else 0
-    due = df_t["due"].sum() if not df_t.empty else 0
-    exp = (df_t["diesel"].sum() + df_t["other"].sum()) if not df_t.empty else 0
-    sal = df_s["amt"].sum() if not df_s.empty else 0
-    prof = (df_t["profit"].sum() - sal) if not df_t.empty else -sal
+    # ४. खरा निव्वळ नफा (Net Profit)
+    st.markdown(f"""
+    <div style="margin-top: 10px;">
+        <span style="font-size:13px; color:#9ca3af;">खरा निव्वळ नफा (Actual Net Profit)</span>
+        <h1 style="margin:0; font-size:32px;">₹ {metrics.get('net_profit', 0)}</h1>
+    </div>
+    """, unsafe_allow_html=True)
 
-    if user["role"] == "Owner":
-        p_col = "#059669" if prof >= 0 else "#DC2626"
-        st.markdown(f"""
-        <div class="white-card">
-          <div style="font-size:12px; font-weight:700; color:#475569 !important;">{t(lang, 'net_profit')}</div>
-          <div style="font-size:30px; font-weight:800; color:{p_col} !important;">₹ {prof:,.0f}</div>
-          <div class="grid2">
-            <div class="pill" style="background:#EFF6FF;"><span style="color:#1E40AF !important;">{t(lang, 'freight')}</span><br><b style="font-size:16px; color:#1E40AF !important;">₹ {rev:,.0f}</b></div>
-            <div class="pill" style="background:#FFFBEB;"><span style="color:#B45309 !important;">{t(lang, 'udhaar')}</span><br><b style="font-size:16px; color:#B45309 !important;">₹ {due:,.0f}</b></div>
-            <div class="pill" style="background:#FEF2F2;"><span style="color:#DC2626 !important;">{t(lang, 'expense')}</span><br><b style="font-size:16px; color:#DC2626 !important;">₹ {exp:,.0f}</b></div>
-            <div class="pill" style="background:#ECFDF5;"><span style="color:#059669 !important;">{t(lang, 'salary')}</span><br><b style="font-size:16px; color:#059669 !important;">₹ {sal:,.0f}</b></div>
-          </div>
-        </div>""", unsafe_allow_html=True)
-    else:
-        st.markdown(f'<div class="white-card"><b>📒 मुनीम कार्यक्षेत्र</b> • एकूण उधारी: <b>₹{due:,.0f}</b> | एकूण ट्रिप्स: <b>{len(df_t)}</b></div>', unsafe_allow_html=True)
-
-    mods = get_enabled_modules(user["role"], user["fleet_tier"])
-    tab_labels = ["🏠 खातेबुक", "➕ ट्रिप", "💰 उधारी", "🚛 गाड्या"]
-    if "salary_gst" in mods:
-        tab_labels.append("🧾 पगार & GST")
-
-    tabs = st.tabs(tab_labels)
-    with tabs[0]:
-        render_khata_feed(tenant, user["role"])
-    with tabs[1]:
-        render_trip_entry(tenant)
-    with tabs[2]:
-        render_udhaar_settlement(tenant)
-    with tabs[3]:
-        render_vehicles(tenant)
-    if "salary_gst" in mods:
-        with tabs[4]:
-            render_salary_and_gst(tenant)
+    # ५. 2x2 ग्रिडमधील ४ स्पष्ट बॉक्स
+    st.markdown(f"""
+    <div class="tms-grid">
+        <div class="tms-card card-blue">
+            <div class="tms-card-label">एकूण भाडे (Total Freight)</div>
+            <div class="tms-card-value">₹ {metrics.get('total_freight', 0)}</div>
+        </div>
+        <div class="tms-card card-yellow">
+            <div class="tms-card-label">येणे बाकी (उधारी)</div>
+            <div class="tms-card-value">₹ {metrics.get('due_udhaar', 0)}</div>
+        </div>
+        <div class="tms-card card-red">
+            <div class="tms-card-label">डिझेल + इतर खर्च</div>
+            <div class="tms-card-value">₹ {metrics.get('fuel_other_exp', 0)}</div>
+        </div>
+        <div class="tms-card card-green">
+            <div class="tms-card-label">पगार खर्च (Salary Paid)</div>
+            <div class="tms-card-value">₹ {metrics.get('salary_paid', 0)}</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
