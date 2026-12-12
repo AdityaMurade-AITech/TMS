@@ -80,7 +80,7 @@ def render_dashboard(user_data, metrics):
     </div>
     """, unsafe_allow_html=True)
 
-    . 2x2 ग्रिडमधील ४ स्पष्ट बॉक्स
+    #2x2 ग्रिडमधील ४ स्पष्ट बॉक्स
     st.markdown(f"""
     <div class="tms-grid">
         <div class="tms-card card-blue">
