@@ -1,114 +1,53 @@
 import streamlit as st
-BRAND={"name":"Transport Khata","tagline":"Zero Spam•Zero Wallet Lock-in"}
-def apply_theme():
-    st.markdown(
-        """
+
+def apply_theme_BRAND():
+    st.markdown("""
         <style>
-        /* 1. मोबाइल व डेस्कटॉप ब्राउझरला फक्त Light Mode वापरण्यास भाग पाडणे */
-        :root, html, body {
-            color-scheme: light !important;
-            background-color: #F5F7FB !important;
-            color: #172033 !important;
+        /* १. मुख्य कंटेनर आणि पॅडिंग (मोबाईल आणि लॅपटॉप दोन्हीसाठी योग्य जागा) */
+        .block-container {
+            padding-top: 1.2rem !important;
+            padding-bottom: 2rem !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+            max-width: 1100px !important;
+            margin: 0 auto !important;
         }
 
-        [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-            background-color: #F5F7FB !important;
-            color: #172033 !important;
+        /* २. मोबाईल स्क्रीनवर (640px पेक्षा लहान) st.columns एकाखाली एक न जाता २x२ किंवा बाजूबाजूला राहण्यासाठी */
+        @media (max-width: 640px) {
+            div[data-testid="stHorizontalBlock"] {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+                flex: 1 1 calc(50% - 8px) !important;
+                min-width: calc(50% - 8px) !important;
+                width: calc(50% - 8px) !important;
+            }
         }
 
-        /* 2. सर्व Input Boxes (Text, Number, Date) पांढरे करणे */
-        input, textarea, select,
-        [data-testid="stTextInput"] input,
-        [data-testid="stNumberInput"] input,
-        [data-testid="stDateInput"] input,
-        [data-baseweb="input"] > div,
-        [data-baseweb="base-input"] {
-            background-color: #FFFFFF !important;
-            color: #172033 !important;
-            -webkit-text-fill-color: #172033 !important;
-            border: 1px solid #DCE3ED !important;
-            border-radius: 10px !important;
-            color-scheme: light !important;
+        /* ३. ४-कप्प्यांचे ऑटो-ॲडजस्ट ग्रिड (लॅपटॉपवर ४ एका रांगेत, मोबाईलवर २x२) */
+        .kpi-auto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+            width: 100%;
+            margin: 12px 0;
         }
 
-        /* 3. Language आणि इतर Dropdowns (काळा/जांभळा पॉपअप बंद करणे) */
-        [data-testid="stSelectbox"] [data-baseweb="select"] > div {
-            background-color: #FFFFFF !important;
-            color: #172033 !important;
-            border: 1px solid #DCE3ED !important;
-            border-radius: 10px !important;
+        /* ४. बटणे आणि टेक्स्ट कोणत्याही स्क्रीनवर तुटू नयेत म्हणून */
+        div.stButton > button {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            min-height: 44px !important; /* मोबाईल बोटाने दाबण्यासाठी योग्य उंची */
+            font-size: clamp(0.85rem, 2.5vw, 1rem) !important;
         }
 
-        [data-testid="stSelectbox"] [data-baseweb="select"] span,
-        [data-testid="stSelectbox"] [data-baseweb="select"] div,
-        [data-testid="stSelectbox"] svg {
-            color: #172033 !important;
-            fill: #172033 !important;
-        }
-
-        /* उघडणारा Dropdown Menu (Popover) पांढरा ठेवणे */
-        [data-baseweb="popover"],
-        [data-baseweb="popover"] > div,
-        [data-baseweb="menu"],
-        ul[role="listbox"] {
-            background-color: #FFFFFF !important;
-            color: #172033 !important;
-            border: 1px solid #DCE3ED !important;
-            border-radius: 10px !important;
-        }
-
-        ul[role="listbox"] li,
-        [role="option"] {
-            background-color: #FFFFFF !important;
-            color: #172033 !important;
-        }
-
-        /* सिलेक्ट केलेल्या किंवा बोट ठेवलेल्या पर्यायाचा रंग (जांभळा काढून हलका निळा) */
-        ul[role="listbox"] li:hover,
-        [role="option"]:hover,
-        ul[role="listbox"] li[aria-selected="true"],
-        [role="option"][aria-selected="true"] {
-            background-color: #EFF6FF !important;
-            color: #2563EB !important;
-            font-weight: 600 !important;
-        }
-
-        /* 4. तारीख (Date Picker / Calendar Popup) पूर्णपणे पांढरे ठेवणे */
-        [data-baseweb="calendar"],
-        [data-baseweb="calendar"] div,
-        [data-baseweb="calendar"] header,
-        [data-baseweb="datepicker"] {
-            background-color: #FFFFFF !important;
-            color: #172033 !important;
-        }
-
-        [data-baseweb="calendar"] button,
-        [data-baseweb="calendar"] select {
-            background-color: #FFFFFF !important;
-            color: #172033 !important;
-        }
-
-        /* निवडलेली तारीख निळ्या रंगात स्पष्ट दिसेल */
-        [data-baseweb="calendar"] [aria-selected="true"] {
-            background-color: #2563EB !important;
-            color: #FFFFFF !important;
-            border-radius: 8px !important;
-        }
-
-        /* 5. लेबल्स आणि बटणे */
-        label, [data-testid="stWidgetLabel"] p {
-            color: #172033 !important;
-            font-weight: 600 !important;
-        }
-
-        .stButton > button[kind="primary"],
-        [data-testid="baseButton-primary"] {
-            background-color: #2563EB !important;
-            color: #FFFFFF !important;
-            border-radius: 10px !important;
-            border: none !important;
-        }
+        /* ५. हेडर आणि कार्ड्सचा फॉन्ट स्क्रीननुसार ऑटो-स्केल होण्यासाठी */
+        h1 { font-size: clamp(1.3rem, 4vw, 1.8rem) !important; }
+        h2 { font-size: clamp(1.1rem, 3.5vw, 1.5rem) !important; }
+        h3 { font-size: clamp(1rem, 3vw, 1.25rem) !important; }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    """, unsafe_allow_html=True)
