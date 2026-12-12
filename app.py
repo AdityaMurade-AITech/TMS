@@ -4,7 +4,7 @@ from core.storage import init_db
 from ui.components import render_topbar
 from ui.login import render_language_screen, render_login_screen
 from ui.onboarding import render_onboarding
-from ui.dashboard import render_owner_munim_dashboard
+from ui.dashboard import render_dashboard
 from ui.driver_ui import render_driver_ui
 
 st.set_page_config(
