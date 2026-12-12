@@ -111,4 +111,4 @@ st.divider()
 if user["role"] == "Driver":
     render_driver_ui(user)
 else:
-    render_owner_munim_dashboard(user, st.session_state.lang, pend_cnt)
+    render_dashboard(user, st.session_state.lang, pend_cnt)
